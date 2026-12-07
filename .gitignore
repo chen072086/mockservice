@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 测试与工具缓存
+.pytest_cache/
+.playwright-cli/
+test-output/
+
+# 运行时生成：SQLite 数据库、JSONL 日志、自签证书、下载的 ZooKeeper
+data/
+logs/
+certs/
+
+# 敏感信息
+.env
+*.key
+*.pem
+*.p12

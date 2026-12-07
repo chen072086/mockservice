@@ -1,0 +1,85 @@
+%% 数据结构：统一规则模型 + 引擎与管理端接口
+classDiagram
+    class Rule {
+        +str id
+        +str protocol
+        +str name
+        +int priority
+        +bool enabled
+        +list~Matcher~ matchers
+        +Action action
+        +list~str~ tags
+        +int hit_count
+        +str created_at
+        +str updated_at
+        +to_dict() dict
+        +from_dict(d) Rule
+        +match_summary() str
+    }
+    class Matcher {
+        +str type
+        +dict params
+        +match(ctx) bool
+        +summary() str
+    }
+    class Action {
+        +str type
+        +dict params
+        +int delay_ms
+        +execute(ctx) Any
+        +summary() str
+    }
+    class RuleStore {
+        -list~Rule~ _snapshot
+        -int _version
+        +async list_rules(protocol) list~Rule~
+        +async create_rule(data) Rule
+        +async update_rule(id, data) Rule
+        +async delete_rule(id) None
+        +async toggle(id, enabled) None
+        +snapshot(protocol) list~Rule~
+        +async incr_hit(rule_id) None
+        +version() int
+    }
+    class RequestLogger {
+        +async log(entry) None
+        +async query(protocol, keyword, only_missed, limit) list
+        +async read_detail(log_file, log_offset) dict
+        -_write_jsonl(entry) None
+    }
+    class MatchContext {
+        +str protocol
+        +dict request_meta
+        +bytes raw_payload
+        +dict variables
+    }
+    class BaseEngine {
+        <<abstract>>
+        +str protocol
+        +RuleStore store
+        +RequestLogger logger
+        +run() coroutine*
+        +stop() coroutine*
+        #rules() list~Rule~
+    }
+    class HttpEngine
+    class WsEngine
+    class TcpEngine
+    class SoapEngine
+    class DubboEngine
+    class MysqlEngine
+    class AdminApp
+
+    Rule "1" *-- "1..*" Matcher
+    Rule "1" *-- "1" Action
+    RuleStore "1" o-- "0..*" Rule
+    Matcher ..> MatchContext : match(ctx)
+    Action ..> MatchContext : execute(ctx)
+    BaseEngine <|-- HttpEngine
+    BaseEngine <|-- WsEngine
+    BaseEngine <|-- TcpEngine
+    BaseEngine <|-- SoapEngine
+    BaseEngine <|-- DubboEngine
+    BaseEngine <|-- MysqlEngine
+    AdminApp --> RuleStore
+    AdminApp --> RequestLogger

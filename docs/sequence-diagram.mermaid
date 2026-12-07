@@ -1,0 +1,17 @@
+%% 程序调用流程：规则热更新
+sequenceDiagram
+    participant UI as Web前端
+    participant API as AdminApp(FastAPI:8080)
+    participant RS as RuleStore
+    participant DB as SQLite
+    participant ENG as 各协议引擎(同进程同事件循环)
+
+    UI->>API: POST /api/rules (规则JSON)
+    API->>API: 校验 Rule schema
+    API->>RS: create_rule(data)
+    RS->>DB: INSERT INTO rules
+    RS->>RS: 重建内存快照(按协议/优先级排序) version+1
+    RS-->>API: Rule
+    API-->>UI: {code:0, data:rule}
+    Note over ENG: 引擎无需任何通知——下一次请求进来时<br/>直接调 store.snapshot(protocol) 读最新快照
+    UI->>UI: 规则列表刷新

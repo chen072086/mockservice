@@ -1,0 +1,29 @@
+# interface-mock-server 默认配置
+# 优先级：CLI 参数 > 本文件 > 内置默认值
+host: 0.0.0.0
+
+ports:
+  admin: 8080        # Web 管理端 (FastAPI)
+  http: 18000        # HTTP Mock（8000 被遗留进程占用，改用 18000）
+  https: 8443        # HTTPS Mock（与 HTTP 共用 http 规则）
+  ws: 8765           # WebSocket Mock
+  tcp: 9000          # TCP Mock
+  soap: 8001         # SOAP Mock
+  dubbo: 20880       # Dubbo 直连 Mock
+  sql: 3307          # MySQL 协议仿真
+
+paths:
+  db: data/mock.db
+  logs: logs
+  certs: certs
+  yaml: data/rules.yaml
+
+log:
+  retention_days: 7
+  max_bytes: 1073741824   # 单个 JSONL 文件上限 1GB
+  recent_limit: 200       # 界面默认加载条数
+
+ssl:
+  cert: certs/server.crt
+  key: certs/server.key
+  auto_generate: true
